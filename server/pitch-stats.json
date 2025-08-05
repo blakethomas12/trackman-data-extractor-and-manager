@@ -1,0 +1,113 @@
+{
+  "s": {
+    "name": "Sinker",
+    "minMPH": 94,
+    "maxMPH": 97,
+    "minRPM": 2007,
+    "maxRPM": 2381,
+    "count": 15,
+    "pitches": [
+      {
+        "number": 1,
+        "mph": 95,
+        "rpm": 2124
+      },
+      {
+        "number": 2,
+        "mph": 95,
+        "rpm": 2342
+      },
+      {
+        "number": 3,
+        "mph": 95,
+        "rpm": 2159,
+        "horzBreak": null,
+        "vertBreak": null
+      },
+      {
+        "number": 4,
+        "mph": 97,
+        "rpm": 2236,
+        "horzBreak": null,
+        "vertBreak": null
+      },
+      {
+        "number": 5,
+        "mph": 96,
+        "rpm": 2120,
+        "horzBreak": null,
+        "vertBreak": null
+      },
+      {
+        "number": 6,
+        "mph": 96,
+        "rpm": 2183,
+        "horzBreak": null,
+        "vertBreak": null
+      },
+      {
+        "number": 7,
+        "mph": 95,
+        "rpm": 2182,
+        "horzBreak": null,
+        "vertBreak": null
+      },
+      {
+        "number": 8,
+        "mph": 96,
+        "rpm": 2185,
+        "horzBreak": null,
+        "vertBreak": null
+      },
+      {
+        "number": 9,
+        "mph": 95,
+        "rpm": 2185,
+        "horzBreak": null,
+        "vertBreak": null
+      },
+      {
+        "number": 10,
+        "mph": 95,
+        "rpm": 2381,
+        "horzBreak": null,
+        "vertBreak": null
+      },
+      {
+        "number": 11,
+        "mph": 96,
+        "rpm": 2160,
+        "horzBreak": null,
+        "vertBreak": null
+      },
+      {
+        "number": 12,
+        "mph": 95,
+        "rpm": 2200,
+        "horzBreak": null,
+        "vertBreak": null
+      },
+      {
+        "number": 13,
+        "mph": 96,
+        "rpm": 2115,
+        "horzBreak": null,
+        "vertBreak": null
+      },
+      {
+        "number": 14,
+        "mph": 94,
+        "rpm": 2007,
+        "horzBreak": null,
+        "vertBreak": null
+      },
+      {
+        "number": 15,
+        "mph": 95,
+        "rpm": 2160,
+        "horzBreak": null,
+        "vertBreak": null
+      }
+    ]
+  }
+}

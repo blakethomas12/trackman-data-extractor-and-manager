@@ -1,0 +1,1474 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Pitch Tagging Admin</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        background: rgb(122 5 50);
+        color: white;
+        min-height: 100vh;
+        padding: 20px;
+      }
+
+      .container {
+        max-width: 1200px;
+        margin: 0 auto;
+      }
+
+      h1 {
+        text-align: center;
+        margin-bottom: 30px;
+        font-size: 2.5em;
+        text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+      }
+
+      .main-content {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 30px;
+        margin-bottom: 30px;
+      }
+
+      .input-section {
+        background: rgba(255, 255, 255, 0.1);
+        padding: 30px;
+        border-radius: 15px;
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        position: relative;
+      }
+
+      .step-indicator {
+        position: absolute;
+        top: 15px;
+        right: 20px;
+        background: rgba(255, 255, 255, 0.2);
+        padding: 5px 15px;
+        border-radius: 20px;
+        font-size: 0.9em;
+        font-weight: 600;
+      }
+
+      .tagging-section {
+        display: block;
+      }
+
+      .tagging-section.hidden {
+        display: none;
+      }
+
+      .input-fields-section {
+        display: none;
+      }
+
+      .input-fields-section.visible {
+        display: block;
+      }
+
+      .pitch-types {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 15px;
+        margin-bottom: 25px;
+      }
+
+      .pitch-key {
+        background: rgba(255, 255, 255, 0.2);
+        padding: 20px;
+        border-radius: 10px;
+        text-align: center;
+        border: 2px solid transparent;
+        transition: all 0.3s ease;
+        cursor: pointer;
+      }
+
+      .pitch-key:hover {
+        background: rgba(255, 255, 255, 0.3);
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+      }
+
+      .pitch-key.selected {
+        background: #4caf50;
+        border-color: #45a049;
+        box-shadow: 0 0 20px rgba(76, 175, 80, 0.5);
+      }
+
+      .key-letter {
+        font-size: 2em;
+        font-weight: bold;
+        color: #ffeb3b;
+        margin-bottom: 8px;
+      }
+
+      .pitch-name {
+        font-size: 1em;
+        opacity: 0.9;
+      }
+
+      .selected-pitch-display {
+        text-align: center;
+        margin-bottom: 30px;
+        padding: 20px;
+        background: rgba(76, 175, 80, 0.2);
+        border-radius: 10px;
+        border: 1px solid rgba(76, 175, 80, 0.3);
+      }
+
+      .selected-pitch-name {
+        font-size: 1.5em;
+        font-weight: bold;
+        color: #4caf50;
+        margin-bottom: 5px;
+      }
+
+      .selected-pitch-key {
+        font-size: 1.2em;
+        opacity: 0.8;
+      }
+
+      .input-group {
+        margin-bottom: 20px;
+      }
+
+      .input-group label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: 600;
+        color: #ffeb3b;
+        font-size: 1.2em;
+      }
+
+      .input-group input {
+        width: 100%;
+        padding: 20px;
+        border: none;
+        border-radius: 10px;
+        background: rgba(255, 255, 255, 0.9);
+        color: #333;
+        font-size: 1.4em;
+        font-weight: 600;
+        text-align: center;
+      }
+
+      .input-group input:focus {
+        outline: none;
+        box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.5);
+      }
+
+      .instructions {
+        text-align: center;
+        margin-top: 20px;
+        padding: 15px;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 10px;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+      }
+
+      .instructions strong {
+        color: #ffeb3b;
+      }
+
+      .back-button {
+        display: none;
+        margin-bottom: 20px;
+        padding: 10px 20px;
+        background: #f44336;
+        color: white;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 1em;
+        transition: all 0.3s ease;
+      }
+
+      .back-button:hover {
+        background: #da190b;
+        transform: translateY(-2px);
+      }
+
+      .back-button.visible {
+        display: block;
+      }
+
+      .stats-section {
+        background: rgba(255, 255, 255, 0.1);
+        padding: 30px;
+        border-radius: 15px;
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+      }
+
+      .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 15px;
+        margin-bottom: 20px;
+      }
+
+      .stat-card {
+        background: rgba(255, 255, 255, 0.1);
+        padding: 15px;
+        border-radius: 10px;
+        border-left: 4px solid #4caf50;
+      }
+
+      .stat-pitch-type {
+        font-weight: bold;
+        color: #ffeb3b;
+        margin-bottom: 5px;
+      }
+
+      .stat-ranges {
+        font-size: 0.9em;
+        opacity: 0.9;
+      }
+
+      .last-pitch {
+        background: rgba(76, 175, 80, 0.2);
+        padding: 20px;
+        border-radius: 10px;
+        border: 1px solid rgba(76, 175, 80, 0.3);
+        margin-bottom: 20px;
+      }
+
+      .controls {
+        display: flex;
+        gap: 15px;
+        justify-content: center;
+        flex-wrap: wrap;
+      }
+
+      .btn {
+        padding: 12px 25px;
+        border: none;
+        border-radius: 10px;
+        font-size: 1em;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+      }
+
+      .btn-primary {
+        background: #4caf50;
+        color: white;
+      }
+
+      .btn-primary:hover {
+        background: #45a049;
+        transform: translateY(-2px);
+      }
+
+      .btn-secondary {
+        background: #2196f3;
+        color: white;
+      }
+
+      .btn-secondary:hover {
+        background: #1976d2;
+        transform: translateY(-2px);
+      }
+
+      .btn-danger {
+        background: #f44336;
+        color: white;
+      }
+
+      .btn-danger:hover {
+        background: #da190b;
+        transform: translateY(-2px);
+      }
+
+      .modal {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.8);
+        z-index: 1000;
+      }
+
+      .modal-content {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        background: rgba(30, 60, 114, 0.95);
+        padding: 30px;
+        border-radius: 15px;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        backdrop-filter: blur(10px);
+        min-width: 400px;
+      }
+
+      .generated-message {
+        background: rgba(255, 255, 255, 0.1);
+        padding: 20px;
+        border-radius: 10px;
+        margin: 20px 0;
+        font-family: "Courier New", monospace;
+        word-break: break-all;
+        user-select: all;
+      }
+
+      .connection-status {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        padding: 10px 20px;
+        border-radius: 25px;
+        font-weight: 600;
+        font-size: 0.9em;
+      }
+
+      .connected {
+        background: #4caf50;
+        color: white;
+      }
+
+      .disconnected {
+        background: #f44336;
+        color: white;
+      }
+
+      @media (max-width: 768px) {
+        .main-content {
+          grid-template-columns: 1fr;
+        }
+
+        .pitch-types {
+          grid-template-columns: repeat(3, 1fr);
+        }
+      }
+
+      /* Add these styles to your existing CSS, around line 300 after the existing modal styles */
+      .pitch-edit-list {
+        max-height: 400px;
+        overflow-y: auto;
+        margin: 20px 0;
+      }
+
+      .pitch-edit-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        background: rgba(255, 255, 255, 0.1);
+        padding: 15px;
+        margin-bottom: 10px;
+        border-radius: 8px;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+      }
+
+      .pitch-edit-item:hover {
+        background: rgba(255, 255, 255, 0.15);
+      }
+
+      .pitch-number {
+        font-weight: bold;
+        color: #ffeb3b;
+        min-width: 60px;
+      }
+
+      .pitch-inputs {
+        display: flex;
+        gap: 15px;
+        align-items: center;
+      }
+
+      .pitch-input {
+        width: 80px;
+        padding: 8px;
+        border: none;
+        border-radius: 5px;
+        background: rgba(255, 255, 255, 0.9);
+        color: #333;
+        font-size: 1em;
+        text-align: center;
+      }
+
+      .pitch-input:focus {
+        outline: none;
+        box-shadow: 0 0 0 2px rgba(76, 175, 80, 0.5);
+      }
+
+      .pitch-delete-btn {
+        background: #f44336;
+        color: white;
+        border: none;
+        padding: 8px 12px;
+        border-radius: 5px;
+        cursor: pointer;
+        font-size: 0.9em;
+        transition: all 0.3s ease;
+      }
+
+      .pitch-delete-btn:hover {
+        background: #da190b;
+        transform: translateY(-1px);
+      }
+
+      .stat-card {
+        cursor: pointer;
+        transition: all 0.3s ease;
+      }
+
+      .stat-card:hover {
+        background: rgba(255, 255, 255, 0.15);
+        transform: translateY(-2px);
+      }
+
+      .total-pitches {
+        background: rgba(255, 193, 7, 0.2);
+        padding: 20px;
+        border-radius: 10px;
+        border: 1px solid rgba(255, 193, 7, 0.3);
+        margin-bottom: 20px;
+        text-align: center;
+      }
+
+      .total-pitches-number {
+        font-size: 3em;
+        font-weight: bold;
+        color: #ffeb3b;
+        margin-bottom: 5px;
+      }
+
+      .total-pitches-label {
+        font-size: 1.2em;
+        opacity: 0.9;
+      }
+
+      .mode-toggle {
+  position: fixed;
+  top: 70px;
+  right: 20px;
+  background: rgba(255, 255, 255, 0.1);
+  padding: 15px;
+  border-radius: 10px;
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  display: block;
+  align-items: center;
+  gap: 10px;
+}
+
+.toggle-switch {
+  position: relative;
+  width: 60px;
+  height: 30px;
+  background: #ccc;
+  border-radius: 15px;
+  cursor: pointer;
+  transition: background-color 0.3s;
+}
+
+.toggle-switch.active {
+  background: #4CAF50;
+}
+
+.toggle-slider {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 24px;
+  height: 24px;
+  background: white;
+  border-radius: 50%;
+  transition: transform 0.3s;
+}
+
+.toggle-switch.active .toggle-slider {
+  transform: translateX(30px);
+}
+
+.toggle-label {
+  color: white;
+  font-weight: 600;
+  font-size: 0.9em;
+}
+    </style>
+  </head>
+  <body>
+    <div class="connection-status" id="connectionStatus">Connecting...</div>
+
+    <div class="mode-toggle">
+  <span class="toggle-label"></span>
+  <div class="toggle-switch" id="modeToggle">
+    <div class="toggle-slider"></div>
+  </div>
+  <span class="toggle-label">MPH Only</span>
+</div>
+
+    <div class="container">
+      <h1>⚾ Pitch Tagging Admin</h1>
+
+      <div class="main-content">
+        <div class="input-section">
+          <div class="step-indicator" id="stepIndicator">Step 1 of 2</div>
+
+          <!-- Step 1: Pitch Selection -->
+          <div class="tagging-section" id="taggingSection">
+            <h2>🎯 Select Pitch Type</h2>
+
+            <div class="pitch-types" id="pitchTypes">
+              <div class="pitch-key" data-key="f">
+                <div class="key-letter">F</div>
+                <div class="pitch-name">Fastball</div>
+              </div>
+              <div class="pitch-key" data-key="4">
+                <div class="key-letter">4</div>
+                <div class="pitch-name">4-Seam</div>
+              </div>
+              <div class="pitch-key" data-key="2">
+                <div class="key-letter">2</div>
+                <div class="pitch-name">2-Seam</div>
+              </div>
+              <div class="pitch-key" data-key="1">
+                <div class="key-letter">1</div>
+                <div class="pitch-name">1-Seam</div>
+              </div>
+              <div class="pitch-key" data-key="s">
+                <div class="key-letter">S</div>
+                <div class="pitch-name">Sinker</div>
+              </div>
+              <div class="pitch-key" data-key="l">
+                <div class="key-letter">L</div>
+                <div class="pitch-name">Slider</div>
+              </div>
+              <div class="pitch-key" data-key="p">
+                <div class="key-letter">P</div>
+                <div class="pitch-name">Splitter</div>
+              </div>
+              <div class="pitch-key" data-key="c">
+                <div class="key-letter">C</div>
+                <div class="pitch-name">Cutter</div>
+              </div>
+              <div class="pitch-key" data-key="u">
+                <div class="key-letter">U</div>
+                <div class="pitch-name">Curveball</div>
+              </div>
+              <div class="pitch-key" data-key="h">
+                <div class="key-letter">H</div>
+                <div class="pitch-name">Changeup</div>
+              </div>
+              <div class="pitch-key" data-key="k">
+                <div class="key-letter">K</div>
+                <div class="pitch-name">Knuckleball</div>
+              </div>
+              <div class="pitch-key" data-key="o">
+                <div class="key-letter">O</div>
+                <div class="pitch-name">Other</div>
+              </div>
+            </div>
+
+            <div class="instructions">
+              <strong>Press the letter key to select pitch type</strong>
+            </div>
+          </div>
+
+          <!-- Step 2: Data Input -->
+          <div class="input-fields-section" id="inputFieldsSection">
+            <button class="back-button" id="backButton">
+              ← Back to Pitch Selection
+            </button>
+
+            <h2>📊 Enter Pitch Data</h2>
+
+            <div class="selected-pitch-display" id="selectedPitchDisplay">
+              <div class="selected-pitch-name" id="selectedPitchName">
+                Fastball
+              </div>
+              <div class="selected-pitch-key">
+                Press <strong id="selectedPitchKey">F</strong>
+              </div>
+            </div>
+
+            <div class="input-group">
+              <label for="mphInput">MPH:RPM</label>
+              <input
+                type="number"
+                id="mphInput"
+                placeholder="Enter data... e.g. 892920"
+              />
+            </div>
+
+            <div class="instructions">
+              <strong>ENTER</strong> to submit pitch<br />
+              <strong>ESC</strong> to go back and change pitch type
+            </div>
+          </div>
+        </div>
+
+        <div class="stats-section">
+          <h2>📊 Live Stats</h2>
+
+          <div id="totalPitches" class="total-pitches">
+            <div class="total-pitches-number" id="totalPitchesNumber">0</div>
+            <div class="total-pitches-label">Total Pitches</div>
+          </div>
+
+          <div id="lastPitch" class="last-pitch" style="display: none">
+            <strong>Last Pitch:</strong> <span id="lastPitchText"></span>
+          </div>
+
+          <div class="stats-grid" id="statsGrid">
+            <div class="stat-card">
+              <div class="stat-pitch-type">No pitches recorded yet</div>
+              <div class="stat-ranges">Start tagging to see stats!</div>
+            </div>
+          </div>
+
+          <div class="controls">
+            <button class="btn btn-primary" id="generateBtn">
+              Generate Message
+            </button>
+            <button
+              class="btn btn-secondary"
+              id="copyBtn"
+              style="display: none"
+            >
+              Copy Message
+            </button>
+            <button class="btn btn-danger" id="clearBtn">
+              Clear All Stats
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal for pitcher name input -->
+    <div id="pitcherModal" class="modal">
+      <div class="modal-content">
+        <h2>Generate Stats Message</h2>
+        <div class="input-group">
+          <label for="pitcherName">Pitcher Name:</label>
+          <input
+            type="text"
+            id="pitcherName"
+            placeholder="Enter pitcher's name..."
+          />
+        </div>
+        <div
+          class="generated-message"
+          id="generatedMessage"
+          style="display: none"
+        ></div>
+        <div class="controls">
+          <button class="btn btn-primary" id="generateMessageBtn">
+            Generate
+          </button>
+          <button
+            class="btn btn-secondary"
+            id="copyMessageBtn"
+            style="display: none"
+          >
+            Copy
+          </button>
+          <button class="btn btn-danger" id="closeModalBtn">Close</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Add this modal HTML right after the existing pitcherModal div (around line 340) -->
+    <div id="pitchEditModal" class="modal">
+      <div class="modal-content" style="min-width: 600px; max-width: 800px">
+        <h2 id="pitchEditTitle">Edit Pitches</h2>
+        <div id="pitchEditContent">
+          <div class="pitch-edit-list" id="pitchEditList">
+            <!-- Pitch items will be populated here -->
+          </div>
+        </div>
+        <div class="controls">
+          <button class="btn btn-primary" id="savePitchEditsBtn">
+            Save Changes
+          </button>
+          <button class="btn btn-danger" id="closePitchEditModalBtn">
+            Close
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      class PitchTagger {
+        constructor() {
+          this.selectedPitchType = null;
+          this.selectedPitchName = null;
+          this.ws = null;
+          this.stats = {};
+          this.lastGeneratedMessage = "";
+          this.currentStep = 1; // 1 = pitch selection, 2 = data input
+          // Add this line in your constructor around line 20
+          this.sendMode = 1; //1 = normal tagging, 2 = mph only
+          this.currentEditPitchType = null;
+
+          this.pitchNames = {
+            f: "Fastball",
+            4: "4-Seam",
+            2: "2-Seam",
+            1: "1-Seam",
+            s: "Sinker",
+            l: "Slider",
+            p: "Splitter",
+            c: "Cutter",
+            u: "Curveball",
+            h: "Changeup",
+            k: "Knuckleball",
+            o: "Other",
+          };
+
+          this.initializeWebSocket();
+          this.setupEventListeners();
+        }
+
+        initializeWebSocket() {
+          // WebSocket connection code (same as before)
+          const protocol =
+            window.location.protocol === "https:" ? "wss:" : "ws:";
+          const wsUrl = `${protocol}//${window.location.host}`;
+
+          this.ws = new WebSocket(wsUrl);
+
+          this.ws.onopen = () => {
+            console.log("WebSocket connected");
+            this.updateConnectionStatus(true);
+          };
+
+          this.ws.onmessage = (event) => {
+            const data = JSON.parse(event.data);
+            if (data.type === "pitch" || data.type === "stats") {
+              this.updateStats(data.stats);
+              if (data.type === "pitch") {
+                this.showLastPitch(data.data);
+              }
+            } else if (data.type === "clear") {
+              this.updateStats({});
+              this.hideLastPitch();
+            }
+          };
+
+          this.ws.onclose = () => {
+            console.log("WebSocket disconnected");
+            this.updateConnectionStatus(false);
+            setTimeout(() => this.initializeWebSocket(), 3000);
+          };
+        }
+
+        updateConnectionStatus(connected) {
+          const status = document.getElementById("connectionStatus");
+          if (connected) {
+            status.textContent = "🟢 Connected";
+            status.className = "connection-status connected";
+          } else {
+            status.textContent = "🔴 Disconnected";
+            status.className = "connection-status disconnected";
+          }
+        }
+
+        setupEventListeners() {
+          // Keyboard event listeners
+          // Replace your existing keyboard event listener in setupEventListeners() (around line 90) with this:
+
+         document.addEventListener("keydown", (e) => {
+  // Check if any modal is open
+  const pitcherModal = document.getElementById("pitcherModal");
+  const pitchEditModal = document.getElementById("pitchEditModal");
+  const isModalOpen =
+    pitcherModal.style.display === "block" ||
+    pitchEditModal.style.display === "block";
+
+  // Don't interfere with text input in modal or when modal is open
+  if (isModalOpen) {
+    return;
+  }
+
+  if (this.currentStep === 1 && this.sendMode === 1) {
+    // Step 1: Pitch type selection (only in normal tagging mode)
+    const key = e.key.toLowerCase();
+    const validKeys = [
+      "f",
+      "4",
+      "2",
+      "1",
+      "s",
+      "l",
+      "p",
+      "c",
+      "u",
+      "h",
+      "k",
+      "o",
+    ];
+
+    if (validKeys.includes(key)) {
+      e.preventDefault();
+      this.selectPitchType(key);
+    }
+  } else if (this.currentStep === 2) {
+    // Step 2: Data input (both modes)
+    if (e.key === "Enter") {
+      e.preventDefault();
+      this.submitPitch();
+    } else if (e.key === "Escape" && this.sendMode === 1) {
+      // Only allow escape to go back in normal tagging mode
+      e.preventDefault();
+      this.goBackToPitchSelection();
+    }
+  }
+});
+
+          // Click listeners for pitch types
+          document.querySelectorAll(".pitch-key").forEach((key) => {
+            key.addEventListener("click", () => {
+              this.selectPitchType(key.dataset.key);
+            });
+          });
+
+          // Back button
+          document
+            .getElementById("backButton")
+            .addEventListener("click", () => {
+              this.goBackToPitchSelection();
+            });
+
+          // Button listeners (same as before)
+          document
+            .getElementById("generateBtn")
+            .addEventListener("click", () => {
+              this.showPitcherModal();
+            });
+
+          document.getElementById("clearBtn").addEventListener("click", () => {
+            this.clearStats();
+          });
+
+          document
+            .getElementById("generateMessageBtn")
+            .addEventListener("click", () => {
+              this.generateMessage();
+            });
+
+          document
+            .getElementById("copyMessageBtn")
+            .addEventListener("click", () => {
+              this.copyMessage();
+            });
+
+          document
+            .getElementById("closeModalBtn")
+            .addEventListener("click", () => {
+              this.closePitcherModal();
+            });
+
+          // Add these event listeners to your setupEventListeners method (around line 140)
+
+          // Pitch edit modal listeners
+          document
+            .getElementById("savePitchEditsBtn")
+            .addEventListener("click", () => {
+              this.savePitchEdits();
+            });
+
+          document
+            .getElementById("closePitchEditModalBtn")
+            .addEventListener("click", () => {
+              this.closePitchEditModal();
+            });
+
+          // Event delegation for dynamic pitch edit elements
+          document
+            .getElementById("pitchEditList")
+            .addEventListener("click", (e) => {
+              if (e.target.classList.contains("pitch-delete-btn")) {
+                const index = parseInt(e.target.dataset.index);
+                this.deletePitch(index);
+              }
+            });
+
+            // Mode toggle listener
+document.getElementById('modeToggle').addEventListener('click', () => {
+  this.toggleMode();
+});
+        }
+
+       selectPitchType(key) {
+  this.selectedPitchType = key;
+  this.selectedPitchName = this.pitchNames[key];
+
+  // Update selected pitch display
+  document.getElementById("selectedPitchName").textContent =
+    this.selectedPitchName;
+  document.getElementById("selectedPitchKey").textContent =
+    key.toUpperCase();
+
+  // Only switch to step 2 if we're in normal tagging mode
+  if (this.sendMode === 1) {
+    this.showDataInputStep();
+  }
+}
+
+        showDataInputStep() {
+          this.currentStep = 2;
+
+          // Hide tagging section
+          document.getElementById("taggingSection").classList.add("hidden");
+
+          // Show input fields section
+          document
+            .getElementById("inputFieldsSection")
+            .classList.add("visible");
+          document.getElementById("backButton").classList.add("visible");
+
+          // Update step indicator
+          document.getElementById("stepIndicator").textContent = "Step 2 of 2";
+
+          // Focus on MPH input
+          document.getElementById("mphInput").focus();
+        }
+
+      goBackToPitchSelection() {
+  // Only allow going back if we're in normal tagging mode
+  if (this.sendMode === 2) {
+    return; // Don't go back in MPH-only mode
+  }
+  
+  this.currentStep = 1;
+  this.selectedPitchType = null;
+  this.selectedPitchName = null;
+
+  // Show tagging section
+  document.getElementById("taggingSection").classList.remove("hidden");
+
+  // Hide input fields section
+  document.getElementById("inputFieldsSection").classList.remove("visible");
+  document.getElementById("backButton").classList.remove("visible");
+
+  // Update step indicator
+  document.getElementById("stepIndicator").textContent = "Step 1 of 2";
+
+  // Clear form
+  this.clearForm();
+}
+
+      toggleMode() {
+  const toggle = document.getElementById('modeToggle');
+  const stepIndicator = document.getElementById('stepIndicator');
+  const mphLabel = document.querySelector('label[for="mphInput"]');
+  const mphInput = document.getElementById('mphInput');
+  
+  if (this.sendMode === 1) {
+    // Switch to MPH-only mode
+    this.sendMode = 2;
+    toggle.classList.add('active');
+    stepIndicator.textContent = 'MPH Only Mode';
+    mphLabel.textContent = 'MPH:';
+    mphInput.placeholder = 'Enter MPH... e.g. 92';
+
+    
+    // Immediately show the data input screen
+    this.showMphOnlyMode();
+  } else {
+    // Switch to full tagging mode
+    this.sendMode = 1;
+    toggle.classList.remove('active');
+    stepIndicator.textContent = 'Step 1 of 2';
+    mphLabel.textContent = 'MPH:RPM';
+    mphInput.placeholder = 'Enter data... e.g. 892920';
+    
+    // Go back to pitch selection
+    this.goBackToPitchSelection();
+    
+    // Show selected pitch display again
+    document.getElementById("selectedPitchDisplay").style.display = "block";
+  }
+  
+  // Clear the input when switching modes
+  mphInput.value = '';
+}
+
+showMphOnlyMode() {
+  this.currentStep = 2;
+  
+  // Hide tagging section
+  document.getElementById("taggingSection").classList.add("hidden");
+  
+  // Show input fields section
+  document.getElementById("inputFieldsSection").classList.add("visible");
+  
+  // Hide back button since we're skipping pitch selection
+  document.getElementById("backButton").classList.remove("visible");
+  
+  // Hide selected pitch display since we don't need it
+  document.getElementById("selectedPitchDisplay").style.display = "none";
+  
+  // Focus on MPH input
+  document.getElementById("mphInput").focus();
+}
+
+       async submitPitch() {
+  if (this.sendMode === 1) {
+    // Normal tagging mode - requires pitch type selection
+    if (!this.selectedPitchType) {
+      alert("Please select a pitch type first");
+      return;
+    }
+
+    const data = document.getElementById("mphInput").value;
+
+    if (!data || data.length !== 6) {
+      alert("Please enter a 6-character value");
+      return;
+    }
+
+    const mph = parseFloat(data.substring(0, 2));
+    const rpm = parseFloat(data.substring(2, 6));
+
+    if (isNaN(mph) || isNaN(rpm)) {
+      alert("Please enter valid numeric values");
+      return;
+    }
+
+    try {
+      const response = await fetch("/api/pitch", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          pitchType: this.selectedPitchType,
+          mph: mph,
+          rpm: rpm,
+        }),
+      });
+
+      if (response.ok) {
+        this.playSubmitSound();
+        this.goBackToPitchSelection();
+      } else {
+        alert("Error submitting pitch");
+      }
+    } catch (error) {
+      console.error("Error:", error);
+      alert("Error submitting pitch");
+    }
+  } else {
+    // MPH-only mode
+    const data = document.getElementById("mphInput").value;
+
+    if (!data || data.length < 1) {
+      alert("Please enter MPH value");
+      return;
+    }
+
+    const mph = parseFloat(data);
+
+    console.log(mph)
+
+    if (isNaN(mph)) {
+      alert("Please enter valid numeric values");
+      return;
+    }
+
+    try {
+      const response = await fetch("/api/speed", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          mph: mph,
+        }),
+      });
+
+      if (response.ok) {
+        this.playSubmitSound();
+        // Clear the input and stay on the same screen
+        document.getElementById("mphInput").value = "";
+        document.getElementById("mphInput").focus();
+      } else {
+        alert("Error submitting pitch");
+      }
+    } catch (error) {
+      console.error("Error:", error);
+      alert("Error submitting pitch");
+    }
+  }
+}
+
+        clearForm() {
+          document.getElementById("mphInput").value = "";
+          // document.getElementById('rpmInput').value = '';
+          document
+            .querySelectorAll(".pitch-key")
+            .forEach((el) => el.classList.remove("selected"));
+        }
+
+        playSubmitSound() {
+          const audioContext = new (window.AudioContext ||
+            window.webkitAudioContext)();
+          const oscillator = audioContext.createOscillator();
+          const gainNode = audioContext.createGain();
+
+          oscillator.connect(gainNode);
+          gainNode.connect(audioContext.destination);
+
+          oscillator.frequency.value = 800;
+          oscillator.type = "sine";
+
+          gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+          gainNode.gain.exponentialRampToValueAtTime(
+            0.01,
+            audioContext.currentTime + 0.1
+          );
+
+          oscillator.start(audioContext.currentTime);
+          oscillator.stop(audioContext.currentTime + 0.1);
+        }
+
+        // Replace your existing updateStats method (around line 160) with this updated version:
+
+        updateStats(stats) {
+          this.stats = stats;
+          // Calculate and update total pitches
+          const totalPitches = Object.values(stats).reduce(
+            (sum, stat) => sum + stat.count,
+            0
+          );
+          document.getElementById("totalPitchesNumber").textContent =
+            totalPitches;
+          const statsGrid = document.getElementById("statsGrid");
+
+          if (Object.keys(stats).length === 0) {
+            document.getElementById("totalPitchesNumber").textContent = "0";
+            statsGrid.innerHTML = `
+        <div class="stat-card">
+            <div class="stat-pitch-type">No pitches recorded yet</div>
+            <div class="stat-ranges">Start tagging to see stats!</div>
+        </div>
+    `;
+            return;
+          }
+          statsGrid.innerHTML = Object.entries(stats)
+            .map(
+              ([key, stat]) => `
+        <div class="stat-card" data-pitch-type="${key}">
+            <div class="stat-pitch-type">${stat.name} (${stat.count})</div>
+            <div class="stat-ranges">
+                MPH: ${stat.minMPH}–${stat.maxMPH}<br>
+                RPM: ${stat.minRPM}–${stat.maxRPM}
+            </div>
+        </div>
+    `
+            )
+            .join("");
+
+          // Add click listeners to stat cards
+          document
+            .querySelectorAll(".stat-card[data-pitch-type]")
+            .forEach((card) => {
+              card.addEventListener("click", () => {
+                const pitchType = card.dataset.pitchType;
+                this.showPitchEditModal(pitchType);
+              });
+            });
+        }
+
+       showLastPitch(pitchData) {
+  const lastPitchDiv = document.getElementById("lastPitch");
+  const lastPitchText = document.getElementById("lastPitchText");
+
+  if (this.sendMode === 1) {
+    lastPitchText.textContent = `${pitchData.pitchName} - ${pitchData.mph} MPH / ${pitchData.rpm} RPM`;
+  } else {
+    lastPitchText.textContent = `${pitchData.mph} MPH`;
+  }
+  lastPitchDiv.style.display = "block";
+}
+
+        hideLastPitch() {
+          document.getElementById("lastPitch").style.display = "none";
+        }
+
+        async clearStats() {
+          if (confirm("Are you sure you want to clear all stats?")) {
+            try {
+              const response = await fetch("/api/clear-stats", {
+                method: "POST",
+              });
+
+              if (response.ok) {
+                this.updateStats({});
+                this.hideLastPitch();
+              }
+            } catch (error) {
+              console.error("Error:", error);
+              alert("Error clearing stats");
+            }
+          }
+        }
+
+        showPitcherModal() {
+          document.getElementById("pitcherModal").style.display = "block";
+          document.getElementById("pitcherName").focus();
+        }
+
+        closePitcherModal() {
+          document.getElementById("pitcherModal").style.display = "none";
+          document.getElementById("pitcherName").value = "";
+          document.getElementById("generatedMessage").style.display = "none";
+          document.getElementById("copyMessageBtn").style.display = "none";
+        }
+
+        // Add these methods to your PitchTagger class (around line 180 after the existing methods)
+
+        showPitchEditModal(pitchType) {
+          this.currentEditPitchType = pitchType;
+          const stat = this.stats[pitchType];
+
+          if (!stat || stat.count === 0) {
+            alert("No pitches recorded for this type yet");
+            return;
+          }
+
+          document.getElementById(
+            "pitchEditTitle"
+          ).textContent = `Edit ${stat.name} Pitches`;
+          this.populatePitchEditList(pitchType, stat);
+          document.getElementById("pitchEditModal").style.display = "block";
+        }
+
+        populatePitchEditList(pitchType, stat) {
+          const list = document.getElementById("pitchEditList");
+          list.innerHTML = "";
+
+          stat.pitches.forEach((pitch, index) => {
+            const item = document.createElement("div");
+            item.className = "pitch-edit-item";
+            item.innerHTML = `
+            <div class="pitch-number">#${pitch.number}</div>
+            <div class="pitch-inputs">
+                <input type="number" class="pitch-input" data-field="mph" data-index="${index}" 
+                       value="${pitch.mph}" min="0" max="120" step="0.1">
+                <span>MPH</span>
+                <input type="number" class="pitch-input" data-field="rpm" data-index="${index}" 
+                       value="${pitch.rpm}" min="0" max="9999" step="1">
+                <span>RPM</span>
+            </div>
+            <button class="pitch-delete-btn" data-index="${index}">Delete</button>
+        `;
+            list.appendChild(item);
+          });
+        }
+
+        closePitchEditModal() {
+          document.getElementById("pitchEditModal").style.display = "none";
+          this.currentEditPitchType = null;
+        }
+
+        async savePitchEdits() {
+          if (!this.currentEditPitchType) return;
+
+          const inputs = document.querySelectorAll(
+            "#pitchEditList .pitch-input"
+          );
+          const pitches = [];
+
+          // Group inputs by pitch index
+          const pitchMap = {};
+          inputs.forEach((input) => {
+            const index = parseInt(input.dataset.index);
+            const field = input.dataset.field;
+            const value = parseFloat(input.value);
+
+            if (!pitchMap[index]) {
+              pitchMap[index] = { number: index + 1 };
+            }
+            pitchMap[index][field] = value;
+          });
+
+          // Convert to array and validate
+          Object.values(pitchMap).forEach((pitch) => {
+            if (pitch.mph > 0 && pitch.rpm > 0) {
+              pitches.push(pitch);
+            }
+          });
+
+          if (pitches.length === 0) {
+            alert("At least one pitch must have valid MPH and RPM values");
+            return;
+          }
+
+          try {
+            const response = await fetch("/api/update-pitches", {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+              },
+              body: JSON.stringify({
+                pitchType: this.currentEditPitchType,
+                pitches: pitches,
+              }),
+            });
+
+            if (response.ok) {
+              this.closePitchEditModal();
+              // Stats will be updated via WebSocket
+            } else {
+              alert("Error saving changes");
+            }
+          } catch (error) {
+            console.error("Error:", error);
+            alert("Error saving changes");
+          }
+        }
+
+        async deletePitch(pitchIndex) {
+          if (!confirm("Are you sure you want to delete this pitch?")) {
+            return;
+          }
+
+          try {
+            const response = await fetch("/api/delete-pitch", {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+              },
+              body: JSON.stringify({
+                pitchType: this.currentEditPitchType,
+                pitchIndex: pitchIndex,
+              }),
+            });
+
+            if (response.ok) {
+              // Refresh the modal content
+              const stat = this.stats[this.currentEditPitchType];
+              this.populatePitchEditList(this.currentEditPitchType, stat);
+              // Stats will be updated via WebSocket
+            } else {
+              alert("Error deleting pitch");
+            }
+          } catch (error) {
+            console.error("Error:", error);
+            alert("Error deleting pitch");
+          }
+        }
+
+        async generateMessage() {
+          const pitcherName = document
+            .getElementById("pitcherName")
+            .value.trim();
+
+          if (!pitcherName) {
+            alert("Please enter a pitcher name");
+            return;
+          }
+
+          try {
+            const response = await fetch("/api/generate-message", {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+              },
+              body: JSON.stringify({ pitcherName }),
+            });
+
+            if (response.ok) {
+              const data = await response.json();
+              this.lastGeneratedMessage = data.message;
+
+              const messageDiv = document.getElementById("generatedMessage");
+              messageDiv.textContent = data.message;
+              messageDiv.style.display = "block";
+
+              document.getElementById("copyMessageBtn").style.display =
+                "inline-block";
+            } else {
+              alert("Error generating message");
+            }
+          } catch (error) {
+            console.error("Error:", error);
+            alert("Error generating message");
+          }
+        }
+
+       copyMessage() {
+  if (this.lastGeneratedMessage) {
+    // Try modern clipboard API first
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard
+        .writeText(this.lastGeneratedMessage)
+        .then(() => {
+          this.showCopySuccess();
+        })
+        .catch(() => {
+          this.fallbackCopyToClipboard(this.lastGeneratedMessage);
+        });
+    } else {
+      // Fallback for HTTP or unsupported browsers
+      this.fallbackCopyToClipboard(this.lastGeneratedMessage);
+    }
+  }
+}
+
+fallbackCopyToClipboard(text) {
+  // Create a temporary textarea element
+  const textArea = document.createElement('textarea');
+  textArea.value = text;
+  
+  // Make it invisible
+  textArea.style.position = 'fixed';
+  textArea.style.left = '-999999px';
+  textArea.style.top = '-999999px';
+  
+  document.body.appendChild(textArea);
+  textArea.focus();
+  textArea.select();
+  
+  try {
+    // Use the older execCommand method
+    const successful = document.execCommand('copy');
+    if (successful) {
+      this.showCopySuccess();
+    } else {
+      alert('Copy failed. Please manually copy the text.');
+    }
+  } catch (err) {
+    console.error('Copy failed:', err);
+    alert('Copy failed. Please manually copy the text.');
+  } finally {
+    document.body.removeChild(textArea);
+  }
+}
+
+showCopySuccess() {
+  const btn = document.getElementById("copyMessageBtn");
+  const originalText = btn.textContent;
+  btn.textContent = "✓ Copied!";
+  btn.style.background = "#4CAF50";
+
+  setTimeout(() => {
+    btn.textContent = originalText;
+    btn.style.background = "#2196F3";
+  }, 2000);
+}
+      }
+
+      // Initialize the pitch tagger when the page loads
+      document.addEventListener("DOMContentLoaded", () => {
+        new PitchTagger();
+      });
+    </script>
+  </body>
+</html>

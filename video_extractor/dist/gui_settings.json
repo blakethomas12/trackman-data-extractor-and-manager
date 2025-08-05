@@ -1,0 +1,15 @@
+{
+  "video_source": "0",
+  "server_url": "http://localhost:3000/api/ocr_data",
+  "browser_capture": true,
+  "window_title": "Google Chrome",
+  "stabilization_delay": 0.15,
+  "stability_threshold": 0.005,
+  "preprocessing_enabled": true,
+  "blur_enabled": false,
+  "threshold_enabled": true,
+  "morphology_enabled": true,
+  "resize_enabled": true,
+  "config_file": "roi_config.json",
+  "target_fps": 15
+}

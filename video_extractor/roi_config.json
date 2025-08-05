@@ -1,0 +1,25 @@
+{
+  "roi_coords": {
+    "mph": [
+      420,
+      329,
+      214,
+      120
+    ],
+    "rpm": [
+      788,
+      329,
+      264,
+      118
+    ]
+  },
+  "video_source": "0",
+  "browser_capture": false,
+  "window_title": null,
+  "created_at": "2025-07-26 18:08:02",
+  "preprocessing_enabled": true,
+  "blur_enabled": true,
+  "threshold_enabled": true,
+  "morphology_enabled": true,
+  "resize_enabled": true
+}

@@ -1,0 +1,15 @@
+{
+  "video_source": "Media Player",
+  "server_url": "http://localhost:3000/api/ocr_data",
+  "browser_capture": true,
+  "window_title": "Google Chrome",
+  "stabilization_delay": 0.05,
+  "stability_threshold": 0.005,
+  "preprocessing_enabled": false,
+  "blur_enabled": true,
+  "threshold_enabled": true,
+  "morphology_enabled": true,
+  "resize_enabled": true,
+  "config_file": "C:/Users/blake/OneDrive/Documents/Oregon State 2024-25/CS Repos/baseball-tagging-broadcasting/video_reader/roi_config.json",
+  "target_fps": 15
+}

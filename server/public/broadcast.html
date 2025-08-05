@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pitch Broadcast View</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: rgb(122 5 50);
+            color: white;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            overflow: hidden;
+        }
+
+        .broadcast-container {
+            text-align: center;
+            max-width: 600px;
+            width: 100%;
+        }
+
+        .status-indicator {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-weight: 600;
+            font-size: 0.9em;
+            z-index: 1000;
+        }
+
+        .connected {
+            background: #4CAF50;
+            color: white;
+        }
+
+        .disconnected {
+            background: #f44336;
+            color: white;
+        }
+
+        .waiting {
+            background: #ff9800;
+            color: white;
+        }
+
+        .title {
+            font-size: 3em;
+            margin-bottom: 40px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+            opacity: 0.7;
+        }
+
+        .waiting-message {
+            font-size: 1.5em;
+            opacity: 0.6;
+            margin-bottom: 40px;
+        }
+
+        .pitch-display {
+            display: none;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        .pitch-display.show {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .pitch-details {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 30px;
+        }
+
+        .detail-item {
+            background: rgba(255,255,255,0.1);
+            padding: 50px;
+            border-radius: 20px;
+            border: 2px solid rgba(255,255,255,0.2);
+            backdrop-filter: blur(10px);
+            min-width: 300px;
+            transition: all 0.3s ease;
+        }
+
+        .detail-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        .detail-label {
+            font-size: 1.5em;
+            opacity: 0.8;
+            margin-bottom: 15px;
+            color: #ffeb3b;
+        }
+
+        .detail-value {
+            font-size: 4em;
+            font-weight: bold;
+            color: white;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+            animation: pulse 2s infinite;
+        }
+
+        .last-updated {
+            font-size: 1em;
+            opacity: 0.6;
+            margin-top: 20px;
+        }
+
+        .pitch-history {
+            margin-top: 40px;
+            max-height: 200px;
+            overflow-y: auto;
+            background: rgba(255,255,255,0.05);
+            border-radius: 15px;
+            padding: 20px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .pitch-history h3 {
+            margin-bottom: 15px;
+            color: #ffeb3b;
+            font-size: 1.2em;
+        }
+
+        .history-item {
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.9em;
+        }
+
+        .history-item:last-child {
+            border-bottom: none;
+        }
+
+        .history-pitch {
+            font-weight: bold;
+            color: #4CAF50;
+        }
+
+        .history-stats {
+            opacity: 0.8;
+        }
+
+        .history-time {
+            font-size: 0.8em;
+            opacity: 0.6;
+        }
+
+        .connection-lost {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(244, 67, 54, 0.9);
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            z-index: 2000;
+            display: none;
+        }
+
+        .connection-lost.show {
+            display: block;
+        }
+
+        .spinner {
+            border: 4px solid rgba(255,255,255,0.3);
+            border-radius: 50%;
+            border-top: 4px solid #4CAF50;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Responsive design */
+        @media (max-width: 768px) {
+            .title {
+                font-size: 2em;
+            }
+            
+            .detail-value {
+                font-size: 3em;
+            }
+            
+            .detail-item {
+                min-width: 250px;
+                padding: 40px;
+            }
+            
+            .broadcast-container {
+                padding: 10px;
+            }
+        }
+
+        /* Special effects for new pitch */
+        .new-pitch-animation {
+            animation: newPitchPulse 1s ease-in-out;
+        }
+
+        @keyframes newPitchPulse {
+            0% { transform: scale(1); opacity: 0.5; }
+            50% { transform: scale(1.1); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .glow-effect {
+            box-shadow: 0 0 30px rgba(76, 175, 80, 0.5);
+        }
+
+        .source-indicator {
+            font-size: 0.8em;
+            opacity: 0.6;
+            margin-top: 10px;
+            padding: 5px 10px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 10px;
+            display: inline-block;
+        }
+
+        .ocr-source {
+            color: #03A9F4;
+        }
+
+        .manual-source {
+            color: #FF9800;
+        }
+    </style>
+</head>
+<body>
+    <div class="status-indicator waiting" id="statusIndicator">🔄 Connecting...</div>
+    
+    <div class="connection-lost" id="connectionLost">
+        <h2>🔴 Connection Lost</h2>
+        <p>Attempting to reconnect...</p>
+        <div class="spinner"></div>
+    </div>
+
+    <div class="broadcast-container">
+        <div class="title">⚾ Live Pitch Speed</div>
+        
+        <div class="waiting-message" id="waitingMessage">
+            Waiting for pitch data...
+        </div>
+
+        <div class="pitch-display" id="pitchDisplay">
+            <div class="pitch-details">
+                <div class="detail-item">
+                    <div class="detail-label">VELOCITY</div>
+                    <div class="detail-value" id="mphValue">94</div>
+                    <div class="detail-label">MPH</div>
+                    <div class="source-indicator" id="sourceIndicator">Manual Input</div>
+                </div>
+            </div>
+            
+            <div class="last-updated" id="lastUpdated">
+                Last updated: --:--:--
+            </div>
+        </div>
+
+        <div class="pitch-history" id="pitchHistory">
+            <h3>📈 Recent Velocities</h3>
+            <div id="historyList">
+                <div class="history-item">
+                    <span class="history-pitch">No data yet</span>
+                    <span class="history-stats">Start measuring to see history</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        class PitchBroadcast {
+            constructor() {
+                this.ws = null;
+                this.pitchHistory = [];
+                this.maxHistoryItems = 10;
+                this.reconnectAttempts = 0;
+                this.maxReconnectAttempts = 10;
+                
+                this.initializeWebSocket();
+                this.setupAutoReconnect();
+            }
+
+            initializeWebSocket() {
+                const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+                const wsUrl = `${protocol}//${window.location.host}`;
+                
+                this.ws = new WebSocket(wsUrl);
+                
+                this.ws.onopen = () => {
+                    console.log('WebSocket connected');
+                    this.updateConnectionStatus('connected');
+                    this.hideConnectionLost();
+                    this.reconnectAttempts = 0;
+                };
+                
+                this.ws.onmessage = (event) => {
+                    const data = JSON.parse(event.data);
+                    
+                    if (data.type === 'pitch') {
+                        this.displayPitch(data.data);
+                        this.addToHistory(data.data);
+                    } else if (data.type === 'clear') {
+                        this.clearDisplay();
+                        this.clearHistory();
+                    } else if (data.type === 'speed') {
+                        this.displaySpeed(data.data);
+                        this.addSpeedToHistory(data.data);
+                    } else if (data.type === 'ocr_data') {
+                        this.displayOCRData(data.data);
+                        this.addOCRToHistory(data.data);
+                    }
+                };
+                
+                this.ws.onclose = () => {
+                    console.log('WebSocket disconnected');
+                    this.updateConnectionStatus('disconnected');
+                    this.showConnectionLost();
+                    this.attemptReconnect();
+                };
+                
+                this.ws.onerror = (error) => {
+                    console.error('WebSocket error:', error);
+                    this.updateConnectionStatus('disconnected');
+                };
+            }
+
+            updateConnectionStatus(status) {
+                const statusElement = document.getElementById('statusIndicator');
+                
+                switch (status) {
+                    case 'connected':
+                        statusElement.textContent = '🟢 Live';
+                        statusElement.className = 'status-indicator connected';
+                        break;
+                    case 'disconnected':
+                        statusElement.textContent = '🔴 Disconnected';
+                        statusElement.className = 'status-indicator disconnected';
+                        break;
+                    case 'connecting':
+                        statusElement.textContent = '🔄 Connecting...';
+                        statusElement.className = 'status-indicator waiting';
+                        break;
+                }
+            }
+
+            showConnectionLost() {
+                document.getElementById('connectionLost').classList.add('show');
+            }
+
+            hideConnectionLost() {
+                document.getElementById('connectionLost').classList.remove('show');
+            }
+
+            attemptReconnect() {
+                if (this.reconnectAttempts < this.maxReconnectAttempts) {
+                    this.reconnectAttempts++;
+                    this.updateConnectionStatus('connecting');
+                    
+                    const delay = Math.min(1000 * Math.pow(2, this.reconnectAttempts), 30000);
+                    console.log(`Reconnecting in ${delay/1000} seconds... (Attempt ${this.reconnectAttempts})`);
+                    
+                    setTimeout(() => {
+                        this.initializeWebSocket();
+                    }, delay);
+                } else {
+                    console.error('Max reconnection attempts reached');
+                    this.updateConnectionStatus('disconnected');
+                }
+            }
+
+            setupAutoReconnect() {
+                // Check connection every 30 seconds
+                setInterval(() => {
+                    if (this.ws && this.ws.readyState === WebSocket.CLOSED) {
+                        this.attemptReconnect();
+                    }
+                }, 30000);
+            }
+
+            displayPitch(pitchData) {
+                this.showPitchDisplay();
+                
+                const mphValue = document.getElementById('mphValue');
+                const sourceIndicator = document.getElementById('sourceIndicator');
+                
+                // Add animation effects
+                mphValue.parentElement.classList.add('glow-effect', 'new-pitch-animation');
+                
+                // Update values
+                mphValue.textContent = pitchData.mph;
+                
+                // Update source indicator
+                const source = pitchData.source || 'manual';
+                if (source === 'ocr' || source === 'ocr_auto') {
+                    sourceIndicator.textContent = 'OCR Detection';
+                    sourceIndicator.className = 'source-indicator ocr-source';
+                } else {
+                    sourceIndicator.textContent = 'Manual Input';
+                    sourceIndicator.className = 'source-indicator manual-source';
+                }
+                
+                this.updateTimestamp();
+                this.removeAnimationEffects();
+                this.playNotificationSound();
+            }
+
+            displaySpeed(speedData) {
+                this.showPitchDisplay();
+                
+                const mphValue = document.getElementById('mphValue');
+                const sourceIndicator = document.getElementById('sourceIndicator');
+                
+                // Add animation effects
+                mphValue.parentElement.classList.add('glow-effect', 'new-pitch-animation');
+                
+                // Update values
+                mphValue.textContent = speedData.mph;
+                sourceIndicator.textContent = 'Speed Gun';
+                sourceIndicator.className = 'source-indicator manual-source';
+                
+                this.updateTimestamp();
+                this.removeAnimationEffects();
+                this.playNotificationSound();
+            }
+
+            displayOCRData(ocrData) {
+                this.showPitchDisplay();
+                
+                const mphValue = document.getElementById('mphValue');
+                const sourceIndicator = document.getElementById('sourceIndicator');
+                
+                // Add animation effects
+                mphValue.parentElement.classList.add('glow-effect', 'new-pitch-animation');
+                
+                // Update values
+                mphValue.textContent = ocrData.mph;
+                sourceIndicator.textContent = 'OCR Detection';
+                sourceIndicator.className = 'source-indicator ocr-source';
+                
+                this.updateTimestamp();
+                this.removeAnimationEffects();
+                this.playNotificationSound();
+            }
+
+            showPitchDisplay() {
+                const waitingMessage = document.getElementById('waitingMessage');
+                const pitchDisplay = document.getElementById('pitchDisplay');
+                
+                waitingMessage.style.display = 'none';
+                pitchDisplay.classList.add('show');
+            }
+
+            updateTimestamp() {
+                const lastUpdated = document.getElementById('lastUpdated');
+                const now = new Date();
+                lastUpdated.textContent = `Last updated: ${now.toLocaleTimeString()}`;
+            }
+
+            removeAnimationEffects() {
+                setTimeout(() => {
+                    const mphElement = document.getElementById('mphValue').parentElement;
+                    mphElement.classList.remove('glow-effect', 'new-pitch-animation');
+                }, 1000);
+            }
+
+            addToHistory(pitchData) {
+                this.pitchHistory.unshift({
+                    type: 'pitch',
+                    mph: pitchData.mph,
+                    pitchName: pitchData.pitchName,
+                    source: pitchData.source || 'manual',
+                    timestamp: new Date()
+                });
+                
+                this.limitHistory();
+                this.updateHistoryDisplay();
+            }
+
+            addSpeedToHistory(speedData) {
+                this.pitchHistory.unshift({
+                    type: 'speed',
+                    mph: speedData.mph,
+                    source: 'speed_gun',
+                    timestamp: new Date()
+                });
+                
+                this.limitHistory();
+                this.updateHistoryDisplay();
+            }
+
+            addOCRToHistory(ocrData) {
+                this.pitchHistory.unshift({
+                    type: 'ocr',
+                    mph: ocrData.mph,
+                    rpm: ocrData.rpm,
+                    source: 'ocr',
+                    timestamp: new Date()
+                });
+                
+                this.limitHistory();
+                this.updateHistoryDisplay();
+            }
+
+            limitHistory() {
+                if (this.pitchHistory.length > this.maxHistoryItems) {
+                    this.pitchHistory = this.pitchHistory.slice(0, this.maxHistoryItems);
+                }
+            }
+
+            updateHistoryDisplay() {
+                const historyList = document.getElementById('historyList');
+                
+                if (this.pitchHistory.length === 0) {
+                    historyList.innerHTML = `
+                        <div class="history-item">
+                            <span class="history-pitch">No data yet</span>
+                            <span class="history-stats">Start measuring to see history</span>
+                        </div>
+                    `;
+                    return;
+                }
+                
+                historyList.innerHTML = this.pitchHistory.map(item => {
+                    const timeStr = item.timestamp.toLocaleTimeString([], {
+                        hour: '2-digit',
+                        minute: '2-digit',
+                        second: '2-digit'
+                    });
+                    
+                    let typeLabel = '';
+                    let sourceLabel = '';
+                    
+                    if (item.type === 'pitch') {
+                        typeLabel = item.pitchName;
+                    } else if (item.type === 'speed') {
+                        typeLabel = 'Speed';
+                    } else if (item.type === 'ocr') {
+                        typeLabel = 'OCR';
+                    }
+                    
+                    if (item.source === 'ocr' || item.source === 'ocr_auto') {
+                        sourceLabel = ' (OCR)';
+                    } else if (item.source === 'speed_gun') {
+                        sourceLabel = ' (Gun)';
+                    }
+                    
+                    return `
+                        <div class="history-item">
+                            <span class="history-pitch">${typeLabel}${sourceLabel}</span>
+                            <span class="history-stats">${item.mph} MPH</span>
+                            <span class="history-time">${timeStr}</span>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            clearDisplay() {
+                const waitingMessage = document.getElementById('waitingMessage');
+                const pitchDisplay = document.getElementById('pitchDisplay');
+                
+                // Show waiting message and hide pitch display
+                waitingMessage.style.display = 'block';
+                pitchDisplay.classList.remove('show');
+                
+                // Reset display values
+                document.getElementById('mphValue').textContent = '94';
+                document.getElementById('lastUpdated').textContent = 'Last updated: --:--:--';
+                document.getElementById('sourceIndicator').textContent = 'Manual Input';
+                document.getElementById('sourceIndicator').className = 'source-indicator manual-source';
+            }
+
+            clearHistory() {
+                this.pitchHistory = [];
+                this.updateHistoryDisplay();
+            }
+
+            playNotificationSound() {
+                try {
+                    const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                    const oscillator = audioContext.createOscillator();
+                    const gainNode = audioContext.createGain();
+                    
+                    oscillator.connect(gainNode);
+                    gainNode.connect(audioContext.destination);
+                    
+                    oscillator.frequency.value = 600;
+                    oscillator.type = 'sine';
+                    
+                    gainNode.gain.setValueAtTime(0.2, audioContext.currentTime);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.3);
+                    
+                    oscillator.start(audioContext.currentTime);
+                    oscillator.stop(audioContext.currentTime + 0.3);
+                } catch (error) {
+                    console.log('Audio not supported');
+                }
+            }
+        }
+
+        // Initialize the broadcast view when the page loads
+        document.addEventListener('DOMContentLoaded', () => {
+            new PitchBroadcast();
+        });
+    </script>
+</body>
+</html>
